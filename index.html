@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nuvem de Palavras - Cibercultura</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        color: #f0f8ff;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        color: #64ffda;
+        text-shadow: 0 0 10px rgba(100, 255, 218, 0.5);
+      }
+
+      .subtitle {
+        font-size: 1.2rem;
+        color: #b2ebf2;
+        margin-bottom: 20px;
+      }
+
+      .instructions {
+        background: rgba(0, 30, 60, 0.5);
+        padding: 15px;
+        border-radius: 8px;
+        margin: 20px 0;
+        border-left: 4px solid #64ffda;
+      }
+
+      .word-cloud {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+        padding: 30px;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 15px;
+        box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
+        margin-bottom: 30px;
+      }
+
+      .word {
+        padding: 10px 15px;
+        border-radius: 30px;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        background: rgba(41, 121, 255, 0.2);
+        border: 1px solid rgba(41, 121, 255, 0.5);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .word::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        transition: left 0.7s ease;
+      }
+
+      .word:hover {
+        transform: translateY(-8px) scale(1.1);
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3),
+          0 0 20px rgba(100, 255, 218, 0.4);
+        z-index: 10;
+      }
+
+      .word:hover::before {
+        left: 100%;
+      }
+
+      .size-1 {
+        font-size: 16px;
+        background: linear-gradient(
+          to right,
+          rgba(100, 255, 218, 0.2),
+          rgba(100, 255, 218, 0.3)
+        );
+        border-color: rgba(100, 255, 218, 0.5);
+        color: #80ffd4;
+      }
+      .size-2 {
+        font-size: 20px;
+        background: linear-gradient(
+          to right,
+          rgba(41, 121, 255, 0.2),
+          rgba(41, 121, 255, 0.3)
+        );
+        border-color: rgba(41, 121, 255, 0.5);
+        color: #85b4ff;
+      }
+      .size-3 {
+        font-size: 24px;
+        background: linear-gradient(
+          to right,
+          rgba(156, 39, 176, 0.2),
+          rgba(156, 39, 176, 0.3)
+        );
+        border-color: rgba(156, 39, 176, 0.5);
+        color: #d16ae6;
+      }
+      .size-4 {
+        font-size: 28px;
+        background: linear-gradient(
+          to right,
+          rgba(255, 64, 129, 0.2),
+          rgba(255, 64, 129, 0.3)
+        );
+        border-color: rgba(255, 64, 129, 0.5);
+        color: #ff8ba7;
+      }
+      .size-5 {
+        font-size: 32px;
+        background: linear-gradient(
+          to right,
+          rgba(255, 152, 0, 0.2),
+          rgba(255, 152, 0, 0.3)
+        );
+        border-color: rgba(255, 152, 0, 0.5);
+        color: #ffcb6b;
+      }
+
+      .size-1:hover {
+        background: linear-gradient(
+          to right,
+          rgba(100, 255, 218, 0.4),
+          rgba(100, 255, 218, 0.5)
+        );
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3),
+          0 0 25px rgba(100, 255, 218, 0.6);
+      }
+      .size-2:hover {
+        background: linear-gradient(
+          to right,
+          rgba(41, 121, 255, 0.4),
+          rgba(41, 121, 255, 0.5)
+        );
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3),
+          0 0 25px rgba(41, 121, 255, 0.6);
+      }
+      .size-3:hover {
+        background: linear-gradient(
+          to right,
+          rgba(156, 39, 176, 0.4),
+          rgba(156, 39, 176, 0.5)
+        );
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3),
+          0 0 25px rgba(156, 39, 176, 0.6);
+      }
+      .size-4:hover {
+        background: linear-gradient(
+          to right,
+          rgba(255, 64, 129, 0.4),
+          rgba(255, 64, 129, 0.5)
+        );
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3),
+          0 0 25px rgba(255, 64, 129, 0.6);
+      }
+      .size-5:hover {
+        background: linear-gradient(
+          to right,
+          rgba(255, 152, 0, 0.4),
+          rgba(255, 152, 0, 0.5)
+        );
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3),
+          0 0 25px rgba(255, 152, 0, 0.6);
+      }
+
+      footer {
+        text-align: center;
+        margin-top: 30px;
+        padding: 20px;
+        color: #b2ebf2;
+        font-size: 0.9rem;
+      }
+
+      .loading {
+        display: none;
+        text-align: center;
+        padding: 20px;
+        font-size: 1.2rem;
+        color: #64ffda;
+      }
+
+      @media (max-width: 768px) {
+        .word-cloud {
+          gap: 10px;
+          padding: 15px;
+        }
+
+        .word {
+          padding: 8px 12px;
+        }
+
+        .size-1 {
+          font-size: 14px;
+        }
+        .size-2 {
+          font-size: 16px;
+        }
+        .size-3 {
+          font-size: 18px;
+        }
+        .size-4 {
+          font-size: 20px;
+        }
+        .size-5 {
+          font-size: 22px;
+        }
+
+        .word:hover {
+          transform: translateY(-5px) scale(1.05);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Cibercultura - Pierre Lévy</h1>
+        <p class="subtitle">
+          Nuvem de palavras interativa baseada na análise do texto
+        </p>
+        <div class="instructions">
+          <p>
+            Clique em qualquer palavra para ser redirecionado à página da
+            Wikipédia relacionada ao termo.
+          </p>
+          <p>
+            O tamanho das palavras representa sua frequência no texto analisado.
+          </p>
+        </div>
+      </header>
+
+      <div class="word-cloud" id="word-cloud">
+        <!-- As palavras serão inseridas aqui via JavaScript -->
+      </div>
+
+      <div class="loading" id="loading">Redirecionando para a Wikipédia...</div>
+
+      <footer>
+        <p>Desenvolvido para análise do livro "Cibercultura" de Pierre Lévy</p>
+        <p>Baseado nas palavras mais frequentes das páginas 21 a 110</p>
+      </footer>
+    </div>
+
+    <script>
+      // Dados das palavras e suas frequências
+      const words = [
+        { text: "informação", count: 84 },
+        { text: "virtual", count: 77 },
+        { text: "ciberespaço", count: 65 },
+        { text: "comunicação", count: 58 },
+        { text: "digital", count: 54 },
+        { text: "técnicas", count: 48 },
+        { text: "imagem", count: 47 },
+        { text: "mensagens", count: 45 },
+        { text: "programas", count: 44 },
+        { text: "computador", count: 43 },
+        { text: "redes", count: 41 },
+        { text: "mundo", count: 39 },
+        { text: "sistema", count: 38 },
+        { text: "técnica", count: 37 },
+        { text: "interação", count: 36 },
+        { text: "hipertexto", count: 35 },
+        { text: "cultura", count: 34 },
+        { text: "realidade", count: 33 },
+        { text: "social", count: 32 },
+        { text: "humano", count: 31 },
+        { text: "memória", count: 30 },
+        { text: "texto", count: 29 },
+        { text: "navegação", count: 28 },
+        { text: "coletiva", count: 27 },
+        { text: "universal", count: 26 },
+        { text: "dispositivos", count: 25 },
+        { text: "sociedade", count: 24 },
+        { text: "sentido", count: 23 },
+        { text: "rede", count: 22 },
+        { text: "Internet", count: 21 },
+        { text: "tempo", count: 20 },
+        { text: "artes", count: 19 },
+        { text: "simulação", count: 18 },
+        { text: "dados", count: 17 },
+        { text: "processo", count: 16 },
+        { text: "comunidade", count: 15 },
+        { text: "livro", count: 14 },
+        { text: "página", count: 13 },
+        { text: "projeto", count: 12 },
+        { text: "pesquisa", count: 11 },
+      ];
+
+      // Mapeamento de palavras para URLs da Wikipédia
+      const wikiLinks = {
+        informação: "https://pt.wikipedia.org/wiki/Informa%C3%A7%C3%A3o",
+        virtual: "https://pt.wikipedia.org/wiki/Virtual",
+        ciberespaço: "https://pt.wikipedia.org/wiki/Ciberespa%C3%A7o",
+        comunicação: "https://pt.wikipedia.org/wiki/Comunica%C3%A7%C3%A3o",
+        digital: "https://pt.wikipedia.org/wiki/Digital",
+        técnicas: "https://pt.wikipedia.org/wiki/T%C3%A9cnica",
+        imagem: "https://pt.wikipedia.org/wiki/Imagem",
+        mensagens: "https://pt.wikipedia.org/wiki/Mensagem",
+        programas: "https://pt.wikipedia.org/wiki/Programa_de_computador",
+        computador: "https://pt.wikipedia.org/wiki/Computador",
+        redes: "https://pt.wikipedia.org/wiki/Rede_de_computadores",
+        mundo: "https://pt.wikipedia.org/wiki/Mundo",
+        sistema: "https://pt.wikipedia.org/wiki/Sistema",
+        técnica: "https://pt.wikipedia.org/wiki/T%C3%A9cnica",
+        interação: "https://pt.wikipedia.org/wiki/Intera%C3%A7%C3%A3o",
+        hipertexto: "https://pt.wikipedia.org/wiki/Hipertexto",
+        cultura: "https://pt.wikipedia.org/wiki/Cultura",
+        realidade: "https://pt.wikipedia.org/wiki/Realidade",
+        social: "https://pt.wikipedia.org/wiki/Social",
+        humano: "https://pt.wikipedia.org/wiki/Humano",
+        memória: "https://pt.wikipedia.org/wiki/Mem%C3%B3ria_(computador)",
+        texto: "https://pt.wikipedia.org/wiki/Texto",
+        navegação: "https://pt.wikipedia.org/wiki/Navega%C3%A7%C3%A3o",
+        coletiva: "https://pt.wikipedia.org/wiki/Intelig%C3%AAncia_coletiva",
+        universal: "https://pt.wikipedia.org/wiki/Universal",
+        dispositivos: "https://pt.wikipedia.org/wiki/Dispositivo",
+        sociedade: "https://pt.wikipedia.org/wiki/Sociedade",
+        sentido: "https://pt.wikipedia.org/wiki/Sentido",
+        rede: "https://pt.wikipedia.org/wiki/Rede",
+        Internet: "https://pt.wikipedia.org/wiki/Internet",
+        tempo: "https://pt.wikipedia.org/wiki/Tempo",
+        artes: "https://pt.wikipedia.org/wiki/Arte",
+        simulação: "https://pt.wikipedia.org/wiki/Simula%C3%A7%C3%A3o",
+        dados: "https://pt.wikipedia.org/wiki/Dado",
+        processo: "https://pt.wikipedia.org/wiki/Processo",
+        comunidade: "https://pt.wikipedia.org/wiki/Comunidade",
+        livro: "https://pt.wikipedia.org/wiki/Livro",
+        página: "https://pt.wikipedia.org/wiki/P%C3%A1gina",
+        projeto: "https://pt.wikipedia.org/wiki/Projeto",
+        pesquisa: "https://pt.wikipedia.org/wiki/Pesquisa",
+      };
+
+      // Função para determinar o tamanho da palavra com base na frequência
+      function getSizeClass(count) {
+        if (count >= 70) return "size-5";
+        if (count >= 50) return "size-4";
+        if (count >= 35) return "size-3";
+        if (count >= 25) return "size-2";
+        return "size-1";
+      }
+
+      // Função para criar a nuvem de palavras
+      function createWordCloud() {
+        const wordCloud = document.getElementById("word-cloud");
+
+        words.forEach((word) => {
+          const wordElement = document.createElement("div");
+          wordElement.className = `word ${getSizeClass(word.count)}`;
+          wordElement.textContent = word.text;
+          wordElement.setAttribute("data-word", word.text);
+
+          wordElement.addEventListener("click", () => {
+            const loading = document.getElementById("loading");
+            loading.style.display = "block";
+
+            // Redirecionar para a página da Wikipédia após um breve delay
+            setTimeout(() => {
+              window.open(
+                wikiLinks[word.text] || "https://pt.wikipedia.org",
+                "_blank"
+              );
+              loading.style.display = "none";
+            }, 800);
+          });
+
+          wordCloud.appendChild(wordElement);
+        });
+      }
+
+      // Inicializar a nuvem de palavras quando a página carregar
+      window.addEventListener("DOMContentLoaded", createWordCloud);
+    </script>
+  </body>
+</html>
